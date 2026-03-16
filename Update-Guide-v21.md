@@ -9,6 +9,7 @@ In diesem Update-Guide wird beschrieben, wie man die LUX-Components aktualisiere
     - [lux-tour-hint](#lux-tour-hint)
     - [lux-table](#lux-table)
   - [Versionen](#versionen)
+    - [Version 21.2.0](#version-2120)
     - [Version 21.1.0](#version-2110)
     - [Version 21.0.0](#version-2100)
       - [Allgemein](#allgemein)
@@ -26,7 +27,7 @@ In diesem Update-Guide wird beschrieben, wie man die LUX-Components aktualisiere
 
 ## Local Storage
 
-Folende Komponenten nutzen den Local Storage des Browsers, wenn in der [Config](config-v19) die Property _useLocalStorageForComponentsAllowed_ gesetzt ist.
+Folende Komponenten nutzen den Local Storage des Browsers, wenn in der [Config](config-v21) die Property _useLocalStorageForComponentsAllowed_ gesetzt ist.
 
 ### lux-theme
 
@@ -68,9 +69,22 @@ Die LUX-Table nutzt den Local Storage um zu speichern, welche Tabellen ausgeblen
 
 In diesem Abschnitt wird beschrieben, wie man die LUX-Components aktualisieren kann. Alle Updates sind inkrementelle Updates. Das heißt, alle Updates müssen in der korrekten Reihenfolge ausgeführt werden und **_es darf kein Update übersprungen werden_**, da jedes Update neben der Versionsaktualisierung in der `package.json` auch potenziell weitere wichtige Änderungen enthalten kann, die sonst fehlen würden.
 
+### Version 21.2.0
+
+**WICHTIG**: Mit der Umstellung auf 21.1.0 wird die temporäre Lösung mit der Property _useLocalStorageForComponentsAllowed_ in der [Config](config-v21) zu Gunsten eines Einwilligungskonzepts (siehe [lux-consent](lux‐consent-v21)) entfernt.
+
+In diesem Abschnitt wird beschrieben, wie man die LUX-Components aktualisieren kann. Alle Updates sind inkrementelle Updates. D.h. alle Updates müssen in der korrekten Reihenfolge ausgeführt werden und **es darf kein Update übersprungen werden**, da jedes Update, neben der Versionsaktualisierung in der `package.json`, auch potenziell weitere wichtige Änderungen enthalten kann, die sonst fehlen würden.
+
+- LUX-Components-Updater aktualisieren:
+  - `npm update @ihk-gfi/lux-components-update`
+- LUX-Components-Updater ausführen:
+  - `ng generate @ihk-gfi/lux-components-update:update-21.2.0`
+- Wenn Probleme beim Ausführen von `npm install` mit den Abhängigkeiten (z.B. `@angular-devkit/build-angular`,...) auftreten sollten, bitte einmal den `node_modules`-Ordner und die `package-lock.json`-Datei löschen und noch einmal `npm install` ausführen.
+- Fertig!
+
 ### Version 21.1.0
 
-**WICHTIG**: Mit der Umstellung auf 21.1.0 speichern die LUX-Components keine Informationen in den [Local Storage](#local-storage) des Browsers mehr. Wenn es gewünscht ist, dass die LUX-Components weiter in den Local Storage schreiben sollen, dann muss in der [Config](config-v19) die Property _useLocalStorageForComponentsAllowed_ auf _true_ gesetzt werden.
+**WICHTIG**: Mit der Umstellung auf 21.1.0 speichern die LUX-Components keine Informationen in den [Local Storage](#local-storage) des Browsers mehr. Wenn es gewünscht ist, dass die LUX-Components weiter in den Local Storage schreiben sollen, dann muss in der [Config](config-v21) die Property _useLocalStorageForComponentsAllowed_ auf _true_ gesetzt werden.
 
 In diesem Abschnitt wird beschrieben, wie man die LUX-Components aktualisieren kann. Alle Updates sind inkrementelle Updates. D.h. alle Updates müssen in der korrekten Reihenfolge ausgeführt werden und **es darf kein Update übersprungen werden**, da jedes Update, neben der Versionsaktualisierung in der `package.json`, auch potenziell weitere wichtige Änderungen enthalten kann, die sonst fehlen würden.
 
