@@ -67,6 +67,7 @@ Es wird empfohlen, das Layout mit den Komponenten aus dem [Layout](#layout) zu e
 ### Layout
 
 - [lux-accordion](lux‐accordion-v21)
+- [lux-accordion-aria](lux‐accordion-aria-v21)
 - [lux-app-content](lux‐app‐content-v21)
 - [lux-app-footer](lux‐app‐footer-v21)
 - [lux-app-header](lux‐app‐header-v21)
@@ -75,6 +76,7 @@ Es wird empfohlen, das Layout mit den Komponenten aus dem [Layout](#layout) zu e
 - [lux-checkbox-container‐ac](lux‐checkbox‐container‐ac-v21)
 - [lux-divider](lux‐divider-v21)
 - [lux-list](lux‐list-v21)
+- [lux-list-select](lux‐list‐select-v21)
 - [lux‐master‐detail‐ac](lux‐master‐detail‐ac-v21)
 - [lux-panel](lux‐panel-v21)
 - [lux-session-timer](lux‐session‐timer‐v21)
@@ -88,6 +90,8 @@ Es wird empfohlen, das Layout mit den Komponenten aus dem [Layout](#layout) zu e
 
 - [lux-badge](lux‐badge-v21)
 - [lux-breadcrumb](lux‐breadcrumb-v21)
+- [lux-chat](lux-chat-v21)
+- [lux-chat-popup](lux-chat-popup-v21)
 - [lux-consent](lux‐consent-v21)
 - [lux-dialog](lux‐dialog-v21)
 - [lux-error-page](lux‐error‐page-v21)

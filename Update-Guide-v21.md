@@ -10,6 +10,7 @@ In diesem Update-Guide wird beschrieben, wie man die LUX-Components aktualisiere
     - [lux-table](#lux-table)
     - [lux-session-timer](#lux-session-timer)
   - [Versionen](#versionen)
+    - [Version 21.9.0](#version-2190)
     - [Version 21.8.0](#version-2180)
     - [Version 21.7.0](#version-2170)
     - [Version 21.6.0](#version-2160)
@@ -90,6 +91,69 @@ Der LUX-Session-Timer nutzt den Local Storage, um die berechnete Endzeit der akt
 
 In diesem Abschnitt wird beschrieben, wie man die LUX-Components aktualisieren kann. Alle Updates sind inkrementelle Updates. Das heißt, alle Updates müssen in der korrekten Reihenfolge ausgeführt werden und **_es darf kein Update übersprungen werden_**, da jedes Update neben der Versionsaktualisierung in der `package.json` auch potenziell weitere wichtige Änderungen enthalten kann, die sonst fehlen würden.
 
+### Version 21.9.0
+
+In diesem Abschnitt wird beschrieben, wie man die LUX-Components aktualisieren kann. Alle Updates sind inkrementelle Updates. D.h. alle Updates müssen in der korrekten Reihenfolge ausgeführt werden und **es darf kein Update übersprungen werden**, da jedes Update, neben der Versionsaktualisierung in der `package.json`, auch potenziell weitere wichtige Änderungen enthalten kann, die sonst fehlen würden.
+
+**Hinweis (Datums- und Zeitkomponenten)**: Die Verarbeitung von Datumswerten wurde korrigiert (siehe auch [Version 21.5.0](#version-2150)). Dadurch kann sich die Anzeige einzelner Werte ändern:
+
+- `lux-datepicker-ac`: Der Datepicker zeigt jetzt in jeder Zeitzone genau den gespeicherten Tag an (westlich von UTC war es bisher der Vortag). Welcher Tag mit einem übergebenen Wert gemeint ist, wird so bestimmt:
+  - Datum ohne Zeitzone (z.B. `2027-03-13`, `13.03.2027`, `2027-03-13T00:00:00`) oder mit Offset (z.B. `2027-03-13T10:00:00+01:00`): der geschriebene Tag.
+  - UTC-Zeitpunkt (`...Z`) oder `Date`-Objekt genau auf UTC-Mitternacht (z.B. `2027-03-13T00:00:00.000Z`, so speichert der Datepicker selbst): der UTC-Tag.
+  - UTC-Zeitpunkt oder `Date`-Objekt mit anderer Uhrzeit (z.B. `new Date(2027, 2, 13)`): wie bis Version 21.4.0 der lokale Tag des Nutzers.
+  - In Kombination mit einem `lux-timepicker` (`luxReferenceControl`) gilt unverändert der UTC-Zeitpunkt.
+- `lux-datepicker-ac`: Ein eigener Filter (`luxCustomFilter`) erhält jeden Tag als UTC-Mitternacht. Damit er in jeder Zeitzone den richtigen Tag prüft, müssen die UTC-Methoden verwendet werden (z.B. `getUTCDay()` statt `getDay()`).
+- `lux-datetimepicker-ac` und `lux-timepicker`: Uhrzeiten an den Tagen der Zeitumstellung werden jetzt korrekt angezeigt und gespeichert. Im Datetimepicker wird ein als `Date`-Objekt gesetzter Wert jetzt formatiert angezeigt, und `luxMinDate`, `luxMaxDate` sowie `luxStartDate` werden im Kalender auch westlich von UTC am richtigen Tag berücksichtigt.
+- Lookups: Die Gültigkeit von Einträgen (`gueltigkeitVon`/`gueltigkeitBis`) wird jetzt anhand des lokalen Tages geprüft. Bisher galt kurz nach Mitternacht noch der Vortag.
+
+**Hinweis (Pflichtfeld-Stern, betrifft Updates von 21.6.0 bis 21.8.0)**: Seit Version 21.6.0 fehlten bei Formularkomponenten in Reactive Forms der Stern (`*`) hinter dem Label sowie die Attribute `required` und `aria-required`, wenn `Validators.required` nicht direkt am FormControl hing, sondern in einem zusammengesetzten Validator steckte (Issue #318). Betroffen waren z.B. `Validators.compose([Validators.required, ...])`, eigene Validatoren, die `Validators.required` aufrufen, und bedingte Validatoren. Die Validierung selbst hat weiterhin funktioniert. Ab Version 21.9.0 erkennen die LUX-Components `required` auch in diesen Fällen wieder. Bei bedingten Validatoren folgt der Stern der Bedingung, sobald `updateValueAndValidity()` am FormControl aufgerufen wird. Eine Codeänderung ist nicht nötig. Nach dem Update bitte Folgendes beachten:
+
+- Die betroffenen Felder zeigen wieder den Stern und werden von Screenreadern wieder als Pflichtfeld vorgelesen. Automatisierte Tests (z.B. E2E-Tests oder Screenshot-Vergleiche), die auf den Stand seit 21.6.0 abgestimmt sind, müssen ggf. angepasst werden.
+- Um `required` zu erkennen, führen die LUX-Components die Validatoren eines FormControls zusätzlich mit dem Wert `null` und ohne Zugriff auf die FormGroup aus. Validatoren sollten deshalb mit `null` umgehen können und keine Seiteneffekte haben (z.B. Werte in der Komponente setzen). Wirft ein Validator bei `null` einen Fehler, wird `required` für dieses Feld nicht erkannt.
+- Nicht erkannt wird `required` weiterhin bei asynchronen Validatoren und bei Bedingungen, die über `control.parent` auf andere Felder zugreifen. In diesen Fällen `Validators.required` direkt setzen bzw. entfernen:
+
+  ```typescript
+  const firma = this.form.get('firma')!;
+  if (selbststaendig) {
+    firma.addValidators(Validators.required);
+  } else {
+    firma.removeValidators(Validators.required);
+  }
+  firma.updateValueAndValidity();
+  ```
+
+**Hinweis**: Die `lux-card` verwendet auf `.lux-card-content` jetzt `overflow: clip` statt `overflow-y: hidden`, damit `luxStickyHeader` (siehe [lux-panel](lux‐panel-v21) / [lux-accordion](lux‐accordion-v21)) auch innerhalb einer `lux-card` funktioniert. Beide Werte schneiden überstehenden Inhalt ab, aber nur `hidden` erzeugt einen Scroll-Container — und genau dieser hat die Sticky-Positionierung innerhalb der Card ausgehebelt.
+
+Zu großer Inhalt wird optisch weiterhin genauso abgeschnitten wie bisher. Da `clip` aber keinen Scroll-Container mehr erzeugt, ist abgeschnittener Inhalt jetzt auf **beiden** Achsen endgültig unerreichbar. Beides sollte nach dem Update geprüft werden:
+
+- **Zu hoher Inhalt**: `overflow-y: hidden` zeigte zwar keine Scrollleiste, war aber programmatisch scrollbar — Browser konnten fokussierte Elemente automatisch in den sichtbaren Bereich scrollen, und `scrollIntoView()` funktionierte. Mit `clip` entfällt das. Betroffen sind nur höhenbegrenzte Cards, deren Inhalt höher als die Card ist (z.B. gleich hohe Cards einer Reihe oder die Detail-Card im `lux-master-detail-ac`).
+- **Zu breiter Inhalt**: Bisher galt neben `overflow-y: hidden` automatisch `overflow-x: auto`, überbreiter Inhalt war also innerhalb der Card horizontal scrollbar. Jetzt wird er stattdessen am Card-Rand abgeschnitten. Ein Scroll-Container innerhalb der Card ist technisch nicht mit `luxStickyHeader` vereinbar, deshalb ist diese Änderung im Standardverhalten nicht vermeidbar.
+- Für `pre`-Elemente ist das Überlaufen bereits im Theme gelöst: Sie erhalten `overflow-x: auto` und scrollen dadurch in sich selbst. Die `lux-table` bringt mit `.lux-table-content` ebenfalls einen eigenen Scroll-Container mit und ist nicht betroffen.
+- **`pre`-Elemente in einer `lux-card` benötigen zusätzlich `tabindex="0"`.** Das Theme erzeugt den Scroll-Container, das für die Tastaturbedienung nötige `tabindex` lässt sich aber nur im Markup setzen. Ohne es ist der scrollbare Bereich nur mit der Maus bedienbar (Verstoß gegen WCAG 2.1.1, von Prüfwerkzeugen als "scrollable-region-focusable" gemeldet):
+
+  ```html
+  <pre tabindex="0">{{ daten | json }}</pre>
+  ```
+
+- Eigene überbreite Inhalte können auf demselben Weg behandelt werden (`overflow-x: auto` am überbreiten Element selbst — dann ebenfalls mit `tabindex="0"`, sofern das Element keinen fokussierbaren Inhalt enthält) oder mit `overflow-wrap: break-word` bzw. der Utility-Klasse `.lux-overflow-wrap-break-word` umbrechend gemacht werden.
+
+**Wichtig (Barrierefreiheit)**: Abgeschnittener Inhalt ist — anders als scrollbarer Inhalt — für Tastaturnutzer nicht mehr erreichbar. Enthält eine `lux-card` fokussierbare Elemente, die über den sichtbaren Bereich der Card hinausragen, kann der Browser diese beim Fokussieren nicht mehr in den sichtbaren Bereich scrollen. Betroffene Cards sollten deshalb entweder so angepasst werden, dass ihr Inhalt in die Card passt (siehe Punkte oben), oder mit der Klasse `lux-card-scroll-content` vom Clipping ausgenommen werden:
+
+```html
+<lux-card class="lux-card-scroll-content" luxTitle="Beispiel"> ... </lux-card>
+```
+
+Der Card-Inhalt ist damit wie bisher innerhalb der Card scrollbar. Innerhalb einer so markierten Card funktioniert `luxStickyHeader` allerdings nicht, da die Card-Content-Box dadurch wieder zum Scroll-Container wird.
+
+**Hinweis (Endlosschleife bei `valueChanges`, betrifft Updates von 21.8.0)**: In Version 21.8.0 konnten Anwendungen, die in ihren `luxValueChange`/`luxCheckedChange`-Handlern wieder `updateValueAndValidity()` aufrufen, in eine Endlosschleife laufen (Issue #284). Ab Version 21.9.0 liefert die `LuxFormComponentBase` ein `luxValueChange`/`luxCheckedChange` nur noch aus, wenn sich der Wert des FormControls tatsächlich geändert hat. Das Update behebt die Endlosschleife ohne Codeänderung.
+
+- LUX-Components-Updater aktualisieren:
+  - `npm update @ihk-gfi/lux-components-update`
+- LUX-Components-Updater ausführen:
+  - `ng generate @ihk-gfi/lux-components-update:update-21.9.0`
+- Wenn Probleme beim Ausführen von `npm install` mit den Abhängigkeiten (z.B. `@angular-devkit/build-angular`,...) auftreten sollten, bitte einmal den `node_modules`-Ordner und die `package-lock.json`-Datei löschen und noch einmal `npm install` ausführen.
+- Fertig!
+
 ### Version 21.8.0
 
 In diesem Abschnitt wird beschrieben, wie man die LUX-Components aktualisieren kann. Alle Updates sind inkrementelle Updates. D.h. alle Updates müssen in der korrekten Reihenfolge ausgeführt werden und **es darf kein Update übersprungen werden**, da jedes Update, neben der Versionsaktualisierung in der `package.json`, auch potenziell weitere wichtige Änderungen enthalten kann, die sonst fehlen würden.
@@ -138,6 +202,13 @@ In diesem Abschnitt wird beschrieben, wie man die LUX-Components aktualisieren k
 ### Version 21.5.0
 
 In diesem Abschnitt wird beschrieben, wie man die LUX-Components aktualisieren kann. Alle Updates sind inkrementelle Updates. D.h. alle Updates müssen in der korrekten Reihenfolge ausgeführt werden und **es darf kein Update übersprungen werden**, da jedes Update, neben der Versionsaktualisierung in der `package.json`, auch potenziell weitere wichtige Änderungen enthalten kann, die sonst fehlen würden.
+
+**Wichtig (lux-datepicker-ac)**: Seit dieser Version bestimmt der Datepicker den Tag eines übergebenen Werts über UTC statt über die lokale Zeit. Gespeichert wird wie bisher UTC-Mitternacht (z.B. `2027-03-13T00:00:00.000Z`). Übergibt eine Anwendung ein Datum in lokaler Zeit, zeigt der Datepicker zwar das richtige Datum an, im FormControl bzw. in `luxValue` steht bei Nutzern in Deutschland aber der **Vortag**. Da der Wert schon beim Laden umgewandelt wird, landet beim Speichern des Formulars der Vortag im Backend, auch wenn das Feld nicht geändert wurde. Betroffen sind:
+
+- ISO-Strings ohne Zeitzone, z.B. `2027-03-13T00:00:00` (Java `LocalDateTime`, .NET `DateTime`): Ab Version 21.9.0 werden diese wieder korrekt verarbeitet.
+- Lokale Mitternacht als UTC-Zeitpunkt oder `Date`-Objekt, z.B. `2027-03-12T23:00:00.000Z` aus `new Date(2027, 2, 13).toISOString()` bzw. `new Date(2027, 2, 13)`: Ab Version 21.9.0 wird dieser Wert, wie bis Version 21.4.0, wieder dem lokalen Tag zugeordnet.
+
+Empfohlen sind ein reines Datum (`2027-03-13` bzw. `13.03.2027`) oder UTC-Mitternacht (`2027-03-13T00:00:00.000Z`, z.B. mit `new Date(Date.UTC(2027, 2, 13))`). Seit dem Update gespeicherte Datumswerte sollten auf einen Versatz von einem Tag geprüft werden. Weitere Details siehe [lux-datepicker](lux‐datepicker-v21).
 
 - LUX-Components-Updater aktualisieren:
   - `npm update @ihk-gfi/lux-components-update`
